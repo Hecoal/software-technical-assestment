@@ -1,0 +1,87 @@
+contract_version: "1.0.0"
+dataset: "production_line_records"
+owner: "Héctor Cortez"
+source_format: "csv"
+
+policy:
+  on_error: "quarantine"          # Invalid records are routed to rejected_records
+  on_alert: "flag_and_load"       # Alert records are loaded with an alert flag for monitoring
+  on_duplicate: "quarantine"      # Keep first occurrence; route subsequent exact duplicates to quarantine
+  deduplication:
+    strategy: "exact_row"
+    severity: "error"
+    key:
+      - "Timestamp"
+      - "Machine ID"
+      - "Product ID"
+      - "Cycle Time"
+      - "Production Status"
+      - "Defect Count"
+      - "Temperature"
+
+schema:
+  - name: "Timestamp"
+    type: "datetime"
+    format: "%Y-%m-%d %H:%M:%S"
+    nullable: false
+    severity: "error"
+
+  - name: "Machine ID"
+    type: "string"
+    pattern: '^MC-\d{3}$'
+    nullable: false
+    severity: "error"
+
+  - name: "Product ID"
+    type: "string"
+    pattern: '^PRD-\d{3}$'
+    nullable: false
+    severity: "error"
+
+  - name: "Cycle Time"
+    type: "float"
+    nullable: false
+    min: 0.0
+    severity: "error"
+
+  - name: "Production Status"
+    type: "string"
+    nullable: false
+    allowed_values:
+      - "Completed"
+      - "Rejected"
+      - "Downtime"
+    severity: "error"
+
+  - name: "Defect Count"
+    type: "integer"
+    nullable: false
+    min: 0
+    severity: "error"
+
+  - name: "Temperature"
+    type: "float"
+    nullable: false
+    severity: "error"             # Missing or non-numeric temperature is a hard error
+    alerts:
+      - name: "temperature_out_of_operating_range"
+        description: "Flag extreme sensor readings (e.g., 145.0 C) without dropping the production record."
+        min: 0.0
+        max: 100.0
+        severity: "alert"
+
+cross_column_rules:
+  - name: "zero_cycle_time_only_on_downtime"
+    description: "A 0.0 Cycle Time is only valid when Production Status is Downtime."
+    condition: "Cycle Time > 0 OR Production Status == 'Downtime'"
+    severity: "error"
+
+  - name: "downtime_must_have_zero_cycle_time"
+    description: "Downtime events should not report a positive Cycle Time."
+    condition: "Production Status != 'Downtime' OR Cycle Time == 0.0"
+    severity: "alert"
+
+  - name: "rejected_must_have_defects"
+    description: "Rejected production runs are expected to have at least one defect."
+    condition: "Production Status != 'Rejected' OR Defect Count > 0"
+    severity: "alert"
