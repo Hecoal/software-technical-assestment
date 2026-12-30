@@ -214,6 +214,8 @@ Automated tests live in `tests/test_processing.py` and verify both core logic an
 
 - **Google Gemini:** Used to assist with drafting the automated `pytest` unit test suite (`tests/test_processing.py`) and constructing/validating the regular expression patterns (E.G. `^MC-\d{3}$` or `^PRD-\d{3}$`) used in the data validation rules.
 
+- **MAI Code 2** was used to build the website.
+
 - README.MD and architecture.md creation was made with **README.MD AI** tool.
 
  All generated logic, regex patterns, and test cases were reviewed, executed, and verified against `SampleData1.csv`.

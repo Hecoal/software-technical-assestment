@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manufacturing Data Intelligence — ETL Pipeline</title>
+
+  <!-- ESTILOS: colores, tipografía y diseño en tarjetas -->
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    /* Encabezado */
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 32px;
+      border-radius: 12px;
+      margin-bottom: 32px;
+    }
+
+    header span {
+      display: inline-block;
+      background: #0284c7;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    header h1 { font-size: 28px; margin-bottom: 10px; }
+    header p { color: #cbd5e1; margin-bottom: 20px; max-width: 720px; }
+
+    .btn {
+      display: inline-block;
+      background: #38bdf8;
+      color: #0f172a;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 10px 16px;
+      border-radius: 8px;
+      margin-right: 10px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #ffffff;
+      border: 1px solid #475569;
+    }
+
+    /* Títulos de sección */
+    section { margin-bottom: 36px; }
+    h2 {
+      font-size: 20px;
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 4px solid #0284c7;
+    }
+
+    /* Cuadrículas y tarjetas */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .kpi-title { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: bold; }
+    .kpi-number { font-size: 28px; font-weight: bold; color: #0f172a; margin: 6px 0; }
+    .kpi-sub { font-size: 13px; color: #64748b; }
+
+    /* Tablas */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+    th { color: #64748b; font-size: 12px; text-transform: uppercase; }
+
+    /* Etiquetas de estado */
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .tag-error { background: #fee2e2; color: #b91c1c; }
+    .tag-alert { background: #fef3c7; color: #b45309; }
+    .tag-ok { background: #dcfce7; color: #15803d; }
+
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    ul { padding-left: 18px; font-size: 14px; color: #334155; }
+    li { margin-bottom: 8px; }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- BLOQUE 1: PORTADA -->
+    <header>
+      <span>Data Engineering Assessment</span>
+      <h1>Manufacturing Data Intelligence — ETL Pipeline</h1>
+      <p>
+        Modular Python and Pandas ETL pipeline that validates production line CSV records
+        against a YAML Data Contract, quarantines invalid rows without data loss,
+        stores results in SQLite, and exports automated production metrics.
+      </p>
+      <!-- CAMBIA "TU-USUARIO" Y "NOMBRE-DEL-REPO" POR LOS TUYOS -->
+      <a class="btn" href="https://github.com/Hecoal/software-technical-assestment" target="_blank">
+        View GitHub Repository
+      </a>
+      <a class="btn btn-outline" href="https://github.com/Hecoal/software-technical-assestment/blob/main/contracts/production_contract.yaml" target="_blank">
+        Data Contract (YAML)
+      </a>
+      <a class="btn btn-outline" href="https://github.com/Hecoal/software-technical-assestment/blob/main/docs/architecture.md" target="_blank">
+        Architecture Docs
+      </a>
+    </header>
+
+    <!-- BLOQUE 2: LAS 5 MÉTRICAS PRINCIPALES -->
+    <section>
+      <h2>1. Production Metrics Summary (SampleData1.csv)</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="kpi-title">Total Input Records</div>
+          <div class="kpi-number">2,500</div>
+          <div class="kpi-sub">2,484 valid + 16 errors</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Avg Cycle Time</div>
+          <div class="kpi-number">57.90</div>
+          <div class="kpi-sub">60.66 excluding Downtime</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Total Defects</div>
+          <div class="kpi-number">383</div>
+          <div class="kpi-sub">Sum of Defect Count</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Error Percentage</div>
+          <div class="kpi-number">0.64%</div>
+          <div class="kpi-sub">16 quarantined rows</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Temperature Alerts</div>
+          <div class="kpi-number">2</div>
+          <div class="kpi-sub">145.0 °C flagged & kept</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 3: ARQUITECTURA ETL -->
+    <section>
+      <h2>2. Modular ETL Architecture</h2>
+      <div class="grid">
+        <div class="card">
+          <strong>1. Extract & Transform</strong>
+          <p class="kpi-sub" style="margin-top: 6px;">
+            Reads CSV, validates regex (<code>^MC-\d{3}$</code>, <code>^PRD-\d{3}$</code>),
+            separates errors, and flags temperature alerts.
+          </p>
+          <p style="margin-top: 8px;"><code>src/processing.py</code></p>
+        </div>
+        <div class="card">
+          <strong>2. Analytics</strong>
+          <p class="kpi-sub" style="margin-top: 6px;">
+            Computes the 5 required KPIs, active cycle time (excl. Downtime),
+            and error breakdowns.
+          </p>
+          <p style="margin-top: 8px;"><code>src/analytics.py</code></p>
+        </div>
+        <div class="card">
+          <strong>3. Load (SQLite + JSON)</strong>
+          <p class="kpi-sub" style="margin-top: 6px;">
+            Persists 3 tables into <code>output/production.db</code>
+            and exports <code>output/results.json</code>.
+          </p>
+          <p style="margin-top: 8px;"><code>src/storage.py</code></p>
+        </div>
+        <div class="card">
+          <strong>4. CLI Orchestrator</strong>
+          <p class="kpi-sub" style="margin-top: 6px;">
+            Connects all stages via <code>argparse</code> so any CSV
+            can be processed from the terminal.
+          </p>
+          <p style="margin-top: 8px;"><code>src/main.py</code></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 4: PRODUCCIÓN POR MÁQUINA Y CALIDAD DE DATOS -->
+    <section>
+      <h2>3. Machine Counts & Data Quality Results</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin-bottom: 12px; font-size: 16px;">Production Count by Machine</h3>
+          <table>
+            <thead>
+              <tr><th>Machine ID</th><th>Valid Records</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>MC-001</td><td>310</td></tr>
+              <tr><td>MC-002</td><td>312</td></tr>
+              <tr><td>MC-003</td><td>311</td></tr>
+              <tr><td>MC-004</td><td>312</td></tr>
+              <tr><td>MC-005</td><td>307</td></tr>
+              <tr><td>MC-006</td><td>311</td></tr>
+              <tr><td>MC-007</td><td>311</td></tr>
+              <tr><td>MC-008</td><td>310</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 12px; font-size: 16px;">Quarantined Errors & Alerts</h3>
+          <table>
+            <thead>
+              <tr><th>Issue Detected</th><th>Severity</th><th>Count</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Missing / Invalid Cycle Time</td><td><span class="tag tag-error">Error</span></td><td>4</td></tr>
+              <tr><td>Missing / Invalid Temperature</td><td><span class="tag tag-error">Error</span></td><td>3</td></tr>
+              <tr><td>Negative Cycle Time (-5.0)</td><td><span class="tag tag-error">Error</span></td><td>2</td></tr>
+              <tr><td>Invalid Timestamp</td><td><span class="tag tag-error">Error</span></td><td>2</td></tr>
+              <tr><td>Missing Machine ID</td><td><span class="tag tag-error">Error</span></td><td>2</td></tr>
+              <tr><td>Negative Defect Count (-1)</td><td><span class="tag tag-error">Error</span></td><td>2</td></tr>
+              <tr><td>Exact Duplicate Record</td><td><span class="tag tag-error">Error</span></td><td>1</td></tr>
+              <tr><td>Temperature Outlier (145.0 °C)</td><td><span class="tag tag-alert">Alert</span></td><td>2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 5: BASE DE DATOS SQLITE Y PRUEBAS -->
+    <section>
+      <h2>4. SQLite Storage & Automated Tests</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin-bottom: 12px; font-size: 16px;">SQLite Tables (<code>output/production.db</code>)</h3>
+          <ul>
+            <li><strong>production_records (2,484 rows):</strong> Clean typed records including <code>temp_alert</code>.</li>
+            <li><strong>error_records (16 rows):</strong> Quarantined rows with exact <code>error_reason</code> for auditing.</li>
+            <li><strong>pipeline_metrics (1 row):</strong> Summary snapshot with all aggregated KPIs.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 12px; font-size: 16px;">
+            Unit & Integration Tests <span class="tag tag-ok">8 / 8 Passed</span>
+          </h3>
+          <ul>
+            <li>Valid rows & <code>Downtime</code> with <code>Cycle Time = 0.0</code>.</li>
+            <li>All hard error rules & exact <code>error_reason</code> labels.</li>
+            <li>Exact duplicate handling & temperature alert flagging (<code>145.0 °C</code>).</li>
+            <li>Active cycle time calculation excluding <code>Downtime</code>.</li>
+            <li>Empty CSV, missing file exception, and end-to-end SQLite + JSON load.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Manufacturing Data Intelligence · Data Engineering Track · Python, Pandas, SQLite & Pytest
+    </footer>
+
+  </div>
+</body>
+</html>
