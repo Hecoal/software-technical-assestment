@@ -3,6 +3,7 @@
   "valid_records": 2484,
   "error_records": 16,
   "average_cycle_time": 57.9,
+  "active_average_cycle_time": 60.66,
   "total_defects": 383,
   "production_count_by_machine": {
     "MC-001": 310,

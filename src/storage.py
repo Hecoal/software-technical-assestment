@@ -22,6 +22,7 @@ def save_to_sqlite(
             "valid_records": metrics["valid_records"],
             "error_records": metrics["error_records"],
             "average_cycle_time": metrics["average_cycle_time"],
+            "active_average_cycle_time": metrics["active_average_cycle_time"],
             "total_defects": metrics["total_defects"],
             "error_percentage": metrics["error_percentage"],
             "temperature_alerts": metrics["temperature_alerts"],

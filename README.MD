@@ -203,10 +203,16 @@ Automated tests live in `tests/test_processing.py` and verify both core logic an
 7. **`test_end_to_end_pipeline_sqlite_and_json`**: Runs the full pipeline into temporary paths and asserts metric accuracy, SQLite table row counts (`production_records`, `error_records`, `pipeline_metrics`), and JSON export integrity.
 
 ---
+## 8. Known Limitations
 
-## 8. AI Tools Used
+- **Static thresholds in code:** Validation rules mirror `contracts/production_contract.yaml`, but the YAML file is currently used as a documented contract rather than dynamically parsed at runtime.
+- **In-memory processing:** Pandas loads the full CSV into memory, which works instantaneously for thousands of rows; for multi-gigabyte datasets, chunked reading (`chunksize`) or an engine like DuckDB/Polars would be preferred.
+- **Cycle time aggregation with Downtime:** `average_cycle_time` (`57.90`) includes valid `Downtime` records (`0.0`). Excluding `Downtime` yields an active-production cycle time average of `60.66`.
 
-- **Google Gemini:** Used to assist with drafting the automated `pytest` unit test suite (`tests/test_processing.py`) and constructing/validating the regular expression patterns (`^MC-\d{3}$` and `^PRD-\d{3}$`) used in the data validation rules.
+---
+## 9. AI Tools Used
+
+- **Google Gemini:** Used to assist with drafting the automated `pytest` unit test suite (`tests/test_processing.py`) and constructing/validating the regular expression patterns (E.G. `^MC-\d{3}$` or `^PRD-\d{3}$`) used in the data validation rules.
 
 - README.MD and architecture.md creation was made with **README.MD AI** tool.
 
