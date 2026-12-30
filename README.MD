@@ -96,7 +96,7 @@ software-technical-assessment/
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/software-technical-assessment.git
+   git clone [https://github.com/](https://github.com/)hecoal/software-technical-assessment.git
    cd software-technical-assessment
    ```
 
