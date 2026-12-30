@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Production Line ETL | Dashboard</title>
+  <title>Production Line ETL | Héctor Cortez</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -45,7 +45,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(11, 14, 20, 0.92);
+      background: rgba(11, 14, 20, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -57,6 +57,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
       gap: 1rem;
       flex-wrap: wrap;
     }
@@ -86,20 +93,54 @@
       100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
 
+    /* MAIN VIEW SWITCHER TABS */
+    .view-nav {
+      display: inline-flex;
+      gap: 0.25rem;
+      background: var(--panel);
+      border: 1px solid var(--border-hi);
+      padding: 0.22rem;
+      border-radius: 8px;
+    }
+
+    .view-tab {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 0.32rem 0.78rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .view-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .view-tab.active {
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border-color: rgba(34, 211, 238, 0.38);
+    }
+
     .status-strip {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
       flex-wrap: wrap;
     }
 
     .sys-pill {
       font-family: var(--mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 0.25rem 0.6rem;
+      padding: 0.24rem 0.55rem;
       border-radius: 6px;
     }
 
@@ -111,23 +152,37 @@
 
     .top-link {
       font-family: var(--mono);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text);
       text-decoration: none;
       background: var(--panel-alt);
       border: 1px solid var(--border-hi);
-      padding: 0.3rem 0.65rem;
+      padding: 0.28rem 0.62rem;
       border-radius: 6px;
       transition: border-color 0.15s, color 0.15s;
     }
 
     .top-link:hover { border-color: var(--cyan); color: var(--cyan); }
 
-    /* MAIN WRAPPER */
+    /* MAIN WRAPPER & TAB PANELS */
     .wrap {
       max-width: 1220px;
       margin: 0 auto;
       padding: 1.5rem 1.25rem 3.5rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .header-meta {
@@ -183,6 +238,7 @@
       margin-bottom: 0.85rem;
       padding-bottom: 0.6rem;
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
 
     .panel-title {
@@ -212,7 +268,7 @@
       color: var(--dim);
     }
 
-    /* ROW 1: 5 KPI CARDS WITH SPARKLINES */
+    /* KPI GRIDS */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -220,8 +276,20 @@
       margin-bottom: 1rem;
     }
 
-    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (max-width: 640px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid, .kpi-grid-4 { grid-template-columns: 1fr; }
+    }
 
     .kpi {
       background: var(--panel);
@@ -276,6 +344,13 @@
       margin-bottom: 0.55rem;
     }
 
+    .kpi-foot-flush {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 0.1rem;
+    }
+
     .spark {
       width: 100%;
       height: 36px;
@@ -307,7 +382,7 @@
       to { transform: scaleY(1); }
     }
 
-    /* ROW 2: PIPELINE FLOW */
+    /* TOPOLOGY / CAREER FLOW */
     .topology-panel { margin-bottom: 1rem; }
 
     .topology {
@@ -317,8 +392,17 @@
       gap: 0.35rem;
     }
 
-    @media (max-width: 860px) {
-      .topology { grid-template-columns: 1fr; gap: 0.75rem; }
+    .topology-4 {
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr 34px 1fr 34px 1.15fr;
+      align-items: stretch;
+      gap: 0.25rem;
+    }
+
+    .topology-4 .flow-wire { align-self: center; }
+
+    @media (max-width: 960px) {
+      .topology, .topology-4 { grid-template-columns: 1fr; gap: 0.75rem; }
       .flow-wire { display: none; }
     }
 
@@ -345,11 +429,25 @@
       color: var(--text);
     }
 
+    .node-sub {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--green);
+      margin-top: 0.15rem;
+    }
+
     .node-meta {
       font-family: var(--mono);
       font-size: 0.74rem;
       color: var(--muted);
       margin-top: 0.25rem;
+    }
+
+    .node-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      line-height: 1.45;
     }
 
     .sink-stack {
@@ -361,11 +459,9 @@
     .node.sink-ok { border-left: 3px solid var(--green); }
     .node.sink-err { border-left: 3px solid var(--red); }
     .node.sink-json { border-left: 3px solid var(--cyan); }
+    .node.sink-amber { border-left: 3px solid var(--amber); }
 
-    .flow-wire {
-      width: 100%;
-      height: 24px;
-    }
+    .flow-wire { width: 100%; height: 24px; }
 
     .wire-dash {
       fill: none;
@@ -380,7 +476,7 @@
       to { stroke-dashoffset: 0; }
     }
 
-    /* ROW 3: CHARTS GRID */
+    /* CHARTS GRID */
     .charts-grid {
       display: grid;
       grid-template-columns: 1.35fr 0.9fr 1fr;
@@ -501,25 +597,18 @@
     .dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
     /* Error Table */
-    .err-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-    }
-
+    .err-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     .err-table th, .err-table td {
       text-align: left;
       padding: 0.44rem 0.35rem;
       border-bottom: 1px solid var(--border);
     }
-
     .err-table th {
       font-family: var(--mono);
       color: var(--dim);
       font-size: 0.69rem;
       text-transform: uppercase;
     }
-
     .err-table tr:last-child td { border-bottom: none; }
     .num-right {
       text-align: right !important;
@@ -528,7 +617,7 @@
       font-weight: 700;
     }
 
-    /* ROW 4: KEY DECISIONS */
+    /* 3-COLUMN BOXES */
     .decisions-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -542,32 +631,35 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 0.9rem 1rem;
+      padding: 0.95rem 1.05rem;
     }
 
     .dec-box h3 {
       font-family: var(--mono);
       font-size: 0.78rem;
       color: var(--text);
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.4rem;
     }
 
     .dec-box p { font-size: 0.84rem; color: var(--muted); }
-    .dec-box code {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--cyan);
-    }
+    .dec-box code { font-family: var(--mono); font-size: 0.78rem; color: var(--cyan); }
 
-    /* ROW 5: SQLITE + PYTEST */
+    /* 2-COLUMN PANELS */
     .ops-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 1rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1rem;
     }
 
-    @media (max-width: 820px) { .ops-grid { grid-template-columns: 1fr; } }
+    .about-split {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 860px) { .ops-grid, .about-split { grid-template-columns: 1fr; } }
 
     .term {
       background: #080b10;
@@ -585,6 +677,184 @@
     .t-cyan { color: var(--cyan); }
     .t-green { color: var(--green); }
 
+    /* ABOUT ME HERO BANNER */
+    .profile-hero {
+      background: var(--panel);
+      border: 1px solid var(--border-hi);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 820px) { .profile-hero { grid-template-columns: 1fr; } }
+
+    .profile-avatar-lg {
+      width: 78px;
+      height: 78px;
+      border-radius: 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border-hi);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+
+    .profile-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.2rem;
+    }
+
+    .profile-title-row h1 {
+      font-size: clamp(1.35rem, 2.3vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* IMPACT REDUCTION BARS (ABOUT ME) */
+    .impact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .impact-item {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.72rem 0.85rem;
+    }
+
+    .impact-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.3rem;
+    }
+
+    .impact-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .impact-metrics {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .impact-track {
+      height: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .impact-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #059669, var(--green));
+      transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* STACK & CERTIFICATIONS */
+    .stack-group {
+      margin-bottom: 0.8rem;
+    }
+
+    .stack-group-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--dim);
+      margin-bottom: 0.35rem;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text);
+      background: var(--panel-alt);
+      border: 1px solid var(--border-hi);
+      padding: 0.22rem 0.55rem;
+      border-radius: 5px;
+    }
+
+    .chip.hi {
+      color: var(--cyan);
+      border-color: rgba(34, 211, 238, 0.35);
+      background: var(--cyan-dim);
+    }
+
+    .cert-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      margin-top: 0.35rem;
+    }
+
+    .cert-list li {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--cyan);
+      padding: 0.38rem 0.65rem;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cert-list strong { color: var(--text); font-weight: 600; }
+
+    .lang-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+
+    .lang-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.32rem 0.55rem;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
     /* BOTTOM AUTHOR CARD */
     .author-card {
       background: var(--panel);
@@ -598,9 +868,7 @@
       gap: 1.35rem;
     }
 
-    @media (max-width: 780px) {
-      .author-card { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 780px) { .author-card { grid-template-columns: 1fr; } }
 
     .author-avatar {
       width: 64px;
@@ -638,7 +906,7 @@
       margin-bottom: 0.45rem;
     }
 
-    .author-bio { font-size: 0.86rem; color: var(--muted); max-width: 660px; }
+    .author-bio { font-size: 0.86rem; color: var(--muted); max-width: 680px; }
 
     .author-stack {
       display: flex;
@@ -661,7 +929,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      min-width: 145px;
+      min-width: 160px;
     }
 
     .author-btn {
@@ -675,7 +943,8 @@
       border: 1px solid var(--border-hi);
       padding: 0.45rem 0.85rem;
       border-radius: 6px;
-      transition: border-color 0.15s, color 0.15s;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
 
     .author-btn:hover { border-color: var(--cyan); color: var(--cyan); }
@@ -696,18 +965,29 @@
 </head>
 <body>
 
-  <!-- TOP BAR -->
+  <!-- TOP BAR WITH VIEW TABS -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <span class="pulse-dot"></span>
-        <span>production-line-etl // Héctor Cortez</span>
+      <div class="brand-group">
+        <div class="brand">
+          <span class="pulse-dot"></span>
+          <span>production-line-etl // H&eacute;ctor Cortez</span>
+        </div>
+
+        <nav class="view-nav" role="tablist" aria-label="Main sections">
+          <button class="view-tab active" data-view="dashboard" role="tab" aria-selected="true">
+            01 · ETL Dashboard
+          </button>
+          <button class="view-tab" data-view="about" role="tab" aria-selected="false">
+            02 · About Me
+          </button>
+        </nav>
       </div>
+
       <div class="status-strip">
         <span class="sys-pill ok">TESTS: 8 / 8 PASSED</span>
-        <span class="sys-pill">DATA: 2026-11-02 to 2026-11-07</span>
         <a class="top-link" href="https://github.com/Hecoal/software-technical-assestment" target="_blank" rel="noopener">GitHub Repo</a>
-        <a class="top-link" href="https://github.com/Hecoal/software-technical-assestment/blob/main/src/ODCS/ODCS.yaml" target="_blank" rel="noopener">Data Rules (YAML)</a>
+        <a class="top-link" href="https://github.com/Hecoal/software-technical-assestment/blob/main/src/ODCS/ODCS.yaml" target="_blank" rel="noopener">Data Rules</a>
         <a class="top-link" href="https://github.com/Hecoal/software-technical-assestment/blob/main/docs/architecture.md" target="_blank" rel="noopener">Architecture</a>
       </div>
     </div>
@@ -715,325 +995,453 @@
 
   <main class="wrap">
 
-    <div class="header-meta">
-      <div>
-        <h1>Production Line ETL | Dashboard</h1>
-        <p>Python & Pandas program that cleans production CSV records, separates errors, saves results in SQLite, and reports key metrics.</p>
-      </div>
-      <div class="meta-tags">
-        <span>FILE: SampleData1.csv</span>
-        <span>MACHINES: 8 (MC-001 to MC-008)</span>
-        <span>CHECK: 2,484 valid + 16 errors = 2,500</span>
-      </div>
-    </div>
-
-    <!-- ROW 1: 5 ANIMATED KPI CARDS -->
-    <section class="kpi-grid">
-      <!-- KPI 1 -->
-      <div class="kpi">
-        <div class="kpi-head">
-          <span>01 · Total Records</span>
-          <span class="kpi-badge b-cyan">INPUT</span>
+    <!-- ===================================================== -->
+    <!-- PESTAÑA 1: ETL DASHBOARD                              -->
+    <!-- ===================================================== -->
+    <div id="view-dashboard" class="view-section active" role="tabpanel">
+      <div class="header-meta">
+        <div>
+          <h1>Production Line ETL | Dashboard</h1>
+          <p>Python &amp; Pandas program that cleans production CSV records, separates errors, saves results in SQLite, and reports key metrics.</p>
         </div>
-        <div class="kpi-num" data-target="2500" data-decimals="0">0</div>
-        <div class="kpi-foot">2,484 valid · 16 errors</div>
-        <svg class="spark" viewBox="0 0 180 36" aria-label="Records per day">
-          <rect class="spark-bar" x="6"   y="10" width="22" height="26" rx="2" fill="#0891b2" style="animation-delay:0.05s" />
-          <rect class="spark-bar" x="35"  y="2"  width="22" height="34" rx="2" fill="#22d3ee" style="animation-delay:0.12s" />
-          <rect class="spark-bar" x="64"  y="2"  width="22" height="34" rx="2" fill="#22d3ee" style="animation-delay:0.19s" />
-          <rect class="spark-bar" x="93"  y="2"  width="22" height="34" rx="2" fill="#22d3ee" style="animation-delay:0.26s" />
-          <rect class="spark-bar" x="122" y="2"  width="22" height="34" rx="2" fill="#22d3ee" style="animation-delay:0.33s" />
-          <rect class="spark-bar" x="151" y="20" width="22" height="16" rx="2" fill="#0891b2" style="animation-delay:0.40s" />
-        </svg>
+        <div class="meta-tags">
+          <span>FILE: SampleData1.csv</span>
+          <span>MACHINES: 8 (MC-001 to MC-008)</span>
+          <span>CHECK: 2,484 valid + 16 errors = 2,500</span>
+        </div>
       </div>
 
-      <!-- KPI 2 -->
-      <div class="kpi">
-        <div class="kpi-head">
-          <span>02 · Avg Cycle Time</span>
-          <span class="kpi-badge b-cyan">SEC</span>
-        </div>
-        <div class="kpi-num" data-target="57.90" data-decimals="2">0.00</div>
-        <div class="kpi-foot">Without Downtime: <strong style="color:#e2e8f0">60.66</strong></div>
-        <svg class="spark" viewBox="0 0 180 36" aria-label="Cycle time over time">
-          <polyline class="spark-line" stroke="#22d3ee"
-            points="4,8 20,17 36,31 52,4 68,11 84,14 100,29 116,10 132,13 148,15 164,5 176,11" />
-        </svg>
-      </div>
-
-      <!-- KPI 3 -->
-      <div class="kpi">
-        <div class="kpi-head">
-          <span>03 · Total Defects</span>
-          <span class="kpi-badge b-green">SUM</span>
-        </div>
-        <div class="kpi-num" data-target="383" data-decimals="0">0</div>
-        <div class="kpi-foot">Rejected rows: 6.72%</div>
-        <svg class="spark" viewBox="0 0 180 36" aria-label="Defects over time">
-          <rect class="spark-bar" x="2"   y="3"  width="10" height="33" rx="1.5" fill="#10b981" style="animation-delay:0.04s" />
-          <rect class="spark-bar" x="17"  y="8"  width="10" height="28" rx="1.5" fill="#059669" style="animation-delay:0.08s" />
-          <rect class="spark-bar" x="32"  y="11" width="10" height="25" rx="1.5" fill="#059669" style="animation-delay:0.12s" />
-          <rect class="spark-bar" x="47"  y="6"  width="10" height="30" rx="1.5" fill="#10b981" style="animation-delay:0.16s" />
-          <rect class="spark-bar" x="62"  y="11" width="10" height="25" rx="1.5" fill="#059669" style="animation-delay:0.20s" />
-          <rect class="spark-bar" x="77"  y="11" width="10" height="25" rx="1.5" fill="#059669" style="animation-delay:0.24s" />
-          <rect class="spark-bar" x="92"  y="11" width="10" height="25" rx="1.5" fill="#059669" style="animation-delay:0.28s" />
-          <rect class="spark-bar" x="107" y="2"  width="10" height="34" rx="1.5" fill="#10b981" style="animation-delay:0.32s" />
-          <rect class="spark-bar" x="122" y="14" width="10" height="22" rx="1.5" fill="#047857" style="animation-delay:0.36s" />
-          <rect class="spark-bar" x="137" y="12" width="10" height="24" rx="1.5" fill="#059669" style="animation-delay:0.40s" />
-          <rect class="spark-bar" x="152" y="13" width="10" height="23" rx="1.5" fill="#047857" style="animation-delay:0.44s" />
-          <rect class="spark-bar" x="167" y="7"  width="10" height="29" rx="1.5" fill="#10b981" style="animation-delay:0.48s" />
-        </svg>
-      </div>
-
-      <!-- KPI 4 -->
-      <div class="kpi">
-        <div class="kpi-head">
-          <span>04 · Error Rate</span>
-          <span class="kpi-badge b-red">ERRORS</span>
-        </div>
-        <div class="kpi-num" data-target="0.64" data-decimals="2" data-suffix="%">0.00%</div>
-        <div class="kpi-foot">16 of 2,500 rows</div>
-        <div style="margin-top:0.4rem;">
-          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.68rem;color:var(--dim);margin-bottom:4px;">
-            <span>VALID 99.36%</span>
-            <span style="color:var(--red)">ERR 0.64%</span>
+      <!-- ROW 1: 5 ANIMATED KPI CARDS -->
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-head">
+            <span>01 · Total Records</span>
+            <span class="kpi-badge b-cyan">INPUT</span>
           </div>
-          <div style="height:8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;overflow:hidden;display:flex;">
-            <div style="width:94%;background:var(--green);"></div>
-            <div style="width:6%;background:var(--red);"></div>
+          <div class="kpi-num" data-target="2500" data-decimals="0">0</div>
+          <div class="kpi-foot">2,484 valid · 16 errors</div>
+          <svg class="spark" viewBox="0 0 180 36" aria-label="Records per day">
+            <rect class="spark-bar" x="6"   y="10" width="22" height="26" rx="2" fill="#0891b2" style="animation-delay:0.05s" />
+            <rect class="spark-bar" x="35"  y="2"  width="22" height="34" rx="2" fill="#22d3ee" style="animation-delay:0.12s" />
+            <rect class="spark-bar" x="64"  y="2"  width="22" height="34" rx="2" fill="#22d3ee" style="animation-delay:0.19s" />
+            <rect class="spark-bar" x="93"  y="2"  width="22" height="34" rx="2" fill="#22d3ee" style="animation-delay:0.26s" />
+            <rect class="spark-bar" x="122" y="2"  width="22" height="34" rx="2" fill="#22d3ee" style="animation-delay:0.33s" />
+            <rect class="spark-bar" x="151" y="20" width="22" height="16" rx="2" fill="#0891b2" style="animation-delay:0.40s" />
+          </svg>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-head">
+            <span>02 · Avg Cycle Time</span>
+            <span class="kpi-badge b-cyan">SEC</span>
           </div>
-        </div>
-      </div>
-
-      <!-- KPI 5 -->
-      <div class="kpi">
-        <div class="kpi-head">
-          <span>05 · Temp Alerts</span>
-          <span class="kpi-badge b-amber">>100°C</span>
-        </div>
-        <div class="kpi-num" data-target="2" data-decimals="0">0</div>
-        <div class="kpi-foot">2 spikes at 145.0°C</div>
-        <svg class="spark" viewBox="0 0 180 36" aria-label="Temperature spikes">
-          <line x1="0" y1="14" x2="180" y2="14" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3" opacity="0.55" />
-          <polyline class="spark-line" stroke="#f59e0b"
-            points="4,27 20,27 36,25 52,3 68,26 84,26 100,27 116,28 132,27 148,3 164,26 176,27" />
-          <circle cx="52" cy="3" r="2.8" fill="#f59e0b" />
-          <circle cx="148" cy="3" r="2.8" fill="#f59e0b" />
-        </svg>
-      </div>
-    </section>
-
-    <!-- ROW 2: SIMPLE ETL FLOW -->
-    <section class="panel topology-panel">
-      <div class="panel-header">
-        <div class="panel-title">How the Pipeline Works (ETL Flow)</div>
-        <div class="panel-sub">Controlled by src/main.py</div>
-      </div>
-      <div class="topology">
-        <div class="node">
-          <div class="node-tag">1. Extract (Input)</div>
-          <div class="node-title">data/SampleData1.csv</div>
-          <div class="node-meta">2,500 rows · 7 columns</div>
+          <div class="kpi-num" data-target="57.90" data-decimals="2">0.00</div>
+          <div class="kpi-foot">Without Downtime: <strong style="color:#e2e8f0">60.66</strong></div>
+          <svg class="spark" viewBox="0 0 180 36" aria-label="Cycle time over time">
+            <polyline class="spark-line" stroke="#22d3ee"
+              points="4,8 20,17 36,31 52,4 68,11 84,14 100,29 116,10 132,13 148,15 164,5 176,11" />
+          </svg>
         </div>
 
-        <svg class="flow-wire" viewBox="0 0 48 24">
-          <line class="wire-dash" x1="0" y1="12" x2="40" y2="12" />
-          <polygon points="38,7 48,12 38,17" fill="#22d3ee" />
-        </svg>
-
-        <div class="node">
-          <div class="node-tag">2. Transform (src/processing.py)</div>
-          <div class="node-title">Clean & Validate Rows</div>
-          <div class="node-meta">Checks dates, ID format, negatives, duplicates & alerts</div>
-        </div>
-
-        <svg class="flow-wire" viewBox="0 0 48 24">
-          <line class="wire-dash" x1="0" y1="12" x2="40" y2="12" />
-          <polygon points="38,7 48,12 38,17" fill="#22d3ee" />
-        </svg>
-
-        <div class="sink-stack">
-          <div class="node sink-ok">
-            <div class="node-title">SQLite · production_records</div>
-            <div class="node-meta">2,484 valid rows (includes 2 temperature alerts)</div>
+        <div class="kpi">
+          <div class="kpi-head">
+            <span>03 · Total Defects</span>
+            <span class="kpi-badge b-green">SUM</span>
           </div>
-          <div class="node sink-err">
-            <div class="node-title">SQLite · error_records</div>
-            <div class="node-meta">16 invalid rows saved with their error reason</div>
+          <div class="kpi-num" data-target="383" data-decimals="0">0</div>
+          <div class="kpi-foot">Rejected rows: 6.72%</div>
+          <svg class="spark" viewBox="0 0 180 36" aria-label="Defects over time">
+            <rect class="spark-bar" x="2"   y="3"  width="10" height="33" rx="1.5" fill="#10b981" style="animation-delay:0.04s" />
+            <rect class="spark-bar" x="17"  y="8"  width="10" height="28" rx="1.5" fill="#059669" style="animation-delay:0.08s" />
+            <rect class="spark-bar" x="32"  y="11" width="10" height="25" rx="1.5" fill="#059669" style="animation-delay:0.12s" />
+            <rect class="spark-bar" x="47"  y="6"  width="10" height="30" rx="1.5" fill="#10b981" style="animation-delay:0.16s" />
+            <rect class="spark-bar" x="62"  y="11" width="10" height="25" rx="1.5" fill="#059669" style="animation-delay:0.20s" />
+            <rect class="spark-bar" x="77"  y="11" width="10" height="25" rx="1.5" fill="#059669" style="animation-delay:0.24s" />
+            <rect class="spark-bar" x="92"  y="11" width="10" height="25" rx="1.5" fill="#059669" style="animation-delay:0.28s" />
+            <rect class="spark-bar" x="107" y="2"  width="10" height="34" rx="1.5" fill="#10b981" style="animation-delay:0.32s" />
+            <rect class="spark-bar" x="122" y="14" width="10" height="22" rx="1.5" fill="#047857" style="animation-delay:0.36s" />
+            <rect class="spark-bar" x="137" y="12" width="10" height="24" rx="1.5" fill="#059669" style="animation-delay:0.40s" />
+            <rect class="spark-bar" x="152" y="13" width="10" height="23" rx="1.5" fill="#047857" style="animation-delay:0.44s" />
+            <rect class="spark-bar" x="167" y="7"  width="10" height="29" rx="1.5" fill="#10b981" style="animation-delay:0.48s" />
+          </svg>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-head">
+            <span>04 · Error Rate</span>
+            <span class="kpi-badge b-red">ERRORS</span>
           </div>
-          <div class="node sink-json">
-            <div class="node-title">Summary · results.json & pipeline_metrics</div>
-            <div class="node-meta">All 5 required metrics exported automatically</div>
+          <div class="kpi-num" data-target="0.64" data-decimals="2" data-suffix="%">0.00%</div>
+          <div class="kpi-foot">16 of 2,500 rows</div>
+          <div style="margin-top:0.4rem;">
+            <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.68rem;color:var(--dim);margin-bottom:4px;">
+              <span>VALID 99.36%</span>
+              <span style="color:var(--red)">ERR 0.64%</span>
+            </div>
+            <div style="height:8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;overflow:hidden;display:flex;">
+              <div style="width:94%;background:var(--green);"></div>
+              <div style="width:6%;background:var(--red);"></div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ROW 3: SMALL ANIMATED CHARTS -->
-    <section class="charts-grid">
-      <!-- PANEL A: Machine Bars -->
-      <div class="panel">
+        <div class="kpi">
+          <div class="kpi-head">
+            <span>05 · Temp Alerts</span>
+            <span class="kpi-badge b-amber">&gt;100&deg;C</span>
+          </div>
+          <div class="kpi-num" data-target="2" data-decimals="0">0</div>
+          <div class="kpi-foot">2 spikes at 145.0&deg;C</div>
+          <svg class="spark" viewBox="0 0 180 36" aria-label="Temperature spikes">
+            <line x1="0" y1="14" x2="180" y2="14" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3" opacity="0.55" />
+            <polyline class="spark-line" stroke="#f59e0b"
+              points="4,27 20,27 36,25 52,3 68,26 84,26 100,27 116,28 132,27 148,3 164,26 176,27" />
+            <circle cx="52" cy="3" r="2.8" fill="#f59e0b" />
+            <circle cx="148" cy="3" r="2.8" fill="#f59e0b" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- ROW 2: SIMPLE ETL FLOW -->
+      <section class="panel topology-panel">
         <div class="panel-header">
-          <div class="panel-title">Results by Machine</div>
-          <div class="tabs" role="tablist">
-            <button class="tab-btn active" data-metric="records">Records</button>
-            <button class="tab-btn" data-metric="cycle">Avg Cycle</button>
-            <button class="tab-btn" data-metric="defects">Defects</button>
+          <div class="panel-title">How the Pipeline Works (ETL Flow)</div>
+          <div class="panel-sub">Controlled by src/main.py</div>
+        </div>
+        <div class="topology">
+          <div class="node">
+            <div class="node-tag">1. Extract (Input)</div>
+            <div class="node-title">data/SampleData1.csv</div>
+            <div class="node-meta">2,500 rows · 7 columns</div>
           </div>
-        </div>
-        <div class="bar-list" id="machine-bars"></div>
-        <div class="chart-caption" id="machine-caption">
-          Even volume across all 8 machines (307–312 valid records each · 2,484 total).
-        </div>
-      </div>
 
-      <!-- PANEL B: Status Donut -->
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Production Status</div>
-          <div class="panel-sub">2,484 valid rows</div>
-        </div>
-        <div class="donut-wrap">
-          <svg class="donut-svg" viewBox="0 0 140 140" aria-label="Production status chart">
-            <g transform="rotate(-90 70 70)">
-              <circle cx="70" cy="70" r="52" fill="none" stroke="#161c28" stroke-width="18" />
-              <circle id="seg-completed" class="donut-seg" cx="70" cy="70" r="52"
-                stroke="#10b981" stroke-dasharray="289.91 326.73" stroke-dashoffset="326.73" />
-              <circle id="seg-rejected" class="donut-seg" cx="70" cy="70" r="52"
-                stroke="#ef4444" stroke-dasharray="21.96 326.73" stroke-dashoffset="326.73" />
-              <circle id="seg-downtime" class="donut-seg" cx="70" cy="70" r="52"
-                stroke="#f59e0b" stroke-dasharray="14.86 326.73" stroke-dashoffset="326.73" />
-            </g>
-            <text x="70" y="66" text-anchor="middle" fill="#e2e8f0" font-family="var(--mono)" font-size="18" font-weight="700">88.7%</text>
-            <text x="70" y="83" text-anchor="middle" fill="#8b9bb4" font-family="var(--mono)" font-size="9">COMPLETED</text>
+          <svg class="flow-wire" viewBox="0 0 48 24">
+            <line class="wire-dash" x1="0" y1="12" x2="40" y2="12" />
+            <polygon points="38,7 48,12 38,17" fill="#22d3ee" />
           </svg>
 
-          <div class="legend">
-            <div class="leg-row">
-              <span class="leg-left"><span class="dot" style="background:var(--green)"></span>Completed</span>
-              <strong>2,204 (88.73%)</strong>
+          <div class="node">
+            <div class="node-tag">2. Transform (src/processing.py)</div>
+            <div class="node-title">Clean &amp; Validate Rows</div>
+            <div class="node-meta">Checks dates, ID format, negatives, duplicates &amp; alerts</div>
+          </div>
+
+          <svg class="flow-wire" viewBox="0 0 48 24">
+            <line class="wire-dash" x1="0" y1="12" x2="40" y2="12" />
+            <polygon points="38,7 48,12 38,17" fill="#22d3ee" />
+          </svg>
+
+          <div class="sink-stack">
+            <div class="node sink-ok">
+              <div class="node-title">SQLite · production_records</div>
+              <div class="node-meta">2,484 valid rows (includes 2 temperature alerts)</div>
             </div>
-            <div class="leg-row">
-              <span class="leg-left"><span class="dot" style="background:var(--red)"></span>Rejected</span>
-              <strong>167 (6.72%)</strong>
+            <div class="node sink-err">
+              <div class="node-title">SQLite · error_records</div>
+              <div class="node-meta">16 invalid rows saved with their error reason</div>
             </div>
-            <div class="leg-row">
-              <span class="leg-left"><span class="dot" style="background:var(--amber)"></span>Downtime (0.0s)</span>
-              <strong>113 (4.55%)</strong>
+            <div class="node sink-json">
+              <div class="node-title">Summary · results.json &amp; pipeline_metrics</div>
+              <div class="node-meta">All 5 required metrics exported automatically</div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- PANEL C: Plain-English Error Table -->
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Errors & Alerts Found</div>
-          <div class="panel-sub">16 errors · 2 alerts</div>
+      <!-- ROW 3: SMALL ANIMATED CHARTS -->
+      <section class="charts-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Results by Machine</div>
+            <div class="tabs" role="tablist">
+              <button class="tab-btn active" data-metric="records">Records</button>
+              <button class="tab-btn" data-metric="cycle">Avg Cycle</button>
+              <button class="tab-btn" data-metric="defects">Defects</button>
+            </div>
+          </div>
+          <div class="bar-list" id="machine-bars"></div>
+          <div class="chart-caption" id="machine-caption">
+            Even volume across all 8 machines (307–312 valid records each · 2,484 total).
+          </div>
         </div>
-        <table class="err-table">
-          <thead>
-            <tr>
-              <th>Issue Found</th>
-              <th>Type</th>
-              <th class="num-right">Rows</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Missing Cycle Time</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">4</td></tr>
-            <tr><td>Missing Temperature</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">3</td></tr>
-            <tr><td>Negative Cycle Time (-5.0)</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
-            <tr><td>Invalid Timestamp</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
-            <tr><td>Missing Machine ID</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
-            <tr><td>Negative Defect Count (-1)</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
-            <tr><td>Duplicate Row</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">1</td></tr>
-            <tr><td>High Temperature (145.0°C)</td><td><span class="kpi-badge b-amber">Alert</span></td><td class="num-right">2</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
 
-    <!-- ROW 4: KEY DECISIONS IN PLAIN ENGLISH -->
-    <section class="decisions-row">
-      <div class="dec-box">
-        <h3>01 · Keep Track of Errors</h3>
-        <p>Instead of deleting bad rows, invalid records and duplicates are moved to <code>error_records</code> with their reason, so every single row (2,484 + 16 = 2,500) is accounted for.</p>
-      </div>
-      <div class="dec-box">
-        <h3>02 · Errors vs. Temperature Alerts</h3>
-        <p>Two <code>145.0°C</code> readings are marked with <code>temp_alert = True</code> instead of removed, so high temperatures can be reviewed without losing real defect counts.</p>
-      </div>
-      <div class="dec-box">
-        <h3>03 · Two Cycle Time Averages</h3>
-        <p><code>Cycle Time = 0.0</code> during <code>Downtime</code> is normal, not an error. The script reports both overall average (<code>57.90s</code>) and active-only average (<code>60.66s</code>).</p>
-      </div>
-    </section>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Production Status</div>
+            <div class="panel-sub">2,484 valid rows</div>
+          </div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 140 140" aria-label="Production status chart">
+              <g transform="rotate(-90 70 70)">
+                <circle cx="70" cy="70" r="52" fill="none" stroke="#161c28" stroke-width="18" />
+                <circle id="seg-completed" class="donut-seg" cx="70" cy="70" r="52"
+                  stroke="#10b981" stroke-dasharray="289.91 326.73" stroke-dashoffset="326.73" />
+                <circle id="seg-rejected" class="donut-seg" cx="70" cy="70" r="52"
+                  stroke="#ef4444" stroke-dasharray="21.96 326.73" stroke-dashoffset="326.73" />
+                <circle id="seg-downtime" class="donut-seg" cx="70" cy="70" r="52"
+                  stroke="#f59e0b" stroke-dasharray="14.86 326.73" stroke-dashoffset="326.73" />
+              </g>
+              <text x="70" y="66" text-anchor="middle" fill="#e2e8f0" font-family="var(--mono)" font-size="18" font-weight="700">88.7%</text>
+              <text x="70" y="83" text-anchor="middle" fill="#8b9bb4" font-family="var(--mono)" font-size="9">COMPLETED</text>
+            </svg>
 
-    <!-- ROW 5: SQLITE & PYTEST SUMMARY -->
-    <section class="ops-grid">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">SQLite Output (output/production.db)</div>
-          <div class="panel-sub">updated on each run</div>
+            <div class="legend">
+              <div class="leg-row">
+                <span class="leg-left"><span class="dot" style="background:var(--green)"></span>Completed</span>
+                <strong>2,204 (88.73%)</strong>
+              </div>
+              <div class="leg-row">
+                <span class="leg-left"><span class="dot" style="background:var(--red)"></span>Rejected</span>
+                <strong>167 (6.72%)</strong>
+              </div>
+              <div class="leg-row">
+                <span class="leg-left"><span class="dot" style="background:var(--amber)"></span>Downtime (0.0s)</span>
+                <strong>113 (4.55%)</strong>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="term">
-          <span class="t-dim">$</span> <span class="t-cyan">python src/main.py</span><br />
-          <span class="t-green">✓</span> table <span class="t-cyan">production_records</span>  → 2,484 clean rows<br />
-          <span class="t-green">✓</span> table <span class="t-cyan">error_records</span>      → 16 rows with error reason<br />
-          <span class="t-green">✓</span> table <span class="t-cyan">pipeline_metrics</span>   → 1 summary row<br />
-          <span class="t-green">✓</span> file  <span class="t-cyan">output/results.json</span> → metrics in JSON format
-        </div>
-      </div>
 
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Automated Tests (tests/test_processing.py)</div>
-          <div class="panel-sub">pytest -v</div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Errors &amp; Alerts Found</div>
+            <div class="panel-sub">16 errors · 2 alerts</div>
+          </div>
+          <table class="err-table">
+            <thead>
+              <tr>
+                <th>Issue Found</th>
+                <th>Type</th>
+                <th class="num-right">Rows</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Missing Cycle Time</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">4</td></tr>
+              <tr><td>Missing Temperature</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">3</td></tr>
+              <tr><td>Negative Cycle Time (-5.0)</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
+              <tr><td>Invalid Timestamp</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
+              <tr><td>Missing Machine ID</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
+              <tr><td>Negative Defect Count (-1)</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
+              <tr><td>Duplicate Row</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">1</td></tr>
+              <tr><td>High Temperature (145.0&deg;C)</td><td><span class="kpi-badge b-amber">Alert</span></td><td class="num-right">2</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="term">
-          <span class="t-dim">$</span> <span class="t-cyan">pytest -v</span><br />
-          <span class="t-green">PASSED</span> Valid records & Downtime with 0.0 cycle time<br />
-          <span class="t-green">PASSED</span> All 7 error rules + exact error reason labels<br />
-          <span class="t-green">PASSED</span> Duplicate row separation & 145°C alert flag<br />
-          <span class="t-green">PASSED</span> Active cycle time, empty CSV, missing file & SQLite load<br />
-          <span class="t-green">================ 8 passed ================</span>
+      </section>
+
+      <!-- ROW 4: KEY DECISIONS -->
+      <section class="decisions-row">
+        <div class="dec-box">
+          <h3>01 · Keep Track of Errors</h3>
+          <p>Instead of deleting bad rows, invalid records and duplicates are moved to <code>error_records</code> with their reason, so every single row (2,484 + 16 = 2,500) is accounted for.</p>
         </div>
-      </div>
-    </section>
-
-    <!-- BOTTOM: SERIOUS PERSONAL CARD -->
-    <section class="author-card" aria-label="About the Author">
-      <div class="author-avatar">
-        HC
-        <!-- <img src="photo.jpg" alt="Profile photo" /> -->
-      </div>
-
-      <div>
-        <div class="author-eyebrow">About the Author</div>
-        <div class="author-name">Héctor Cortez</div>
-        <div class="author-role">Industry 4.0 Engineer · Querétaro, México</div>
-        <p class="author-bio">
-         I enjoy solving structured data
-          problems and building tools that are easy to read, test, and maintain.
-        </p>
-        <div class="author-stack">
-          <span>Python</span>
-          <span>Pandas</span>
-          <span>SQLite / SQL</span>
-          <span>Pytest</span>
-          <span>Git & GitHub</span>
+        <div class="dec-box">
+          <h3>02 · Errors vs. Temperature Alerts</h3>
+          <p>Two <code>145.0&deg;C</code> readings are marked with <code>temp_alert = True</code> instead of removed, so high temperatures can be reviewed without losing real defect counts.</p>
         </div>
-      </div>
+        <div class="dec-box">
+          <h3>03 · Two Cycle Time Averages</h3>
+          <p><code>Cycle Time = 0.0</code> during <code>Downtime</code> is normal, not an error. The script reports both overall average (<code>57.90s</code>) and active-only average (<code>60.66s</code>).</p>
+        </div>
+      </section>
 
-      <div class="author-actions">
-        <a class="author-btn primary" href="https://www.linkedin.com/in/h%C3%A9ctor-cortez-alaniz-28421928a/" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="author-btn" href="https://github.com/hecoal" target="_blank" rel="noopener">GitHub Profile</a>
-        <a class="author-btn" href="mailto:hecoal@proton.me">Email Contact</a>
-      </div>
-    </section>
+      <!-- ROW 5: SQLITE & PYTEST -->
+      <section class="ops-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">SQLite Output (output/production.db)</div>
+            <div class="panel-sub">updated on each run</div>
+          </div>
+          <div class="term">
+            <span class="t-dim">$</span> <span class="t-cyan">python src/main.py</span><br />
+            <span class="t-green">&#10003;</span> table <span class="t-cyan">production_records</span> &nbsp;&rarr; 2,484 clean rows<br />
+            <span class="t-green">&#10003;</span> table <span class="t-cyan">error_records</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&rarr; 16 rows with error reason<br />
+            <span class="t-green">&#10003;</span> table <span class="t-cyan">pipeline_metrics</span> &nbsp;&nbsp;&rarr; 1 summary row<br />
+            <span class="t-green">&#10003;</span> file &nbsp;<span class="t-cyan">output/results.json</span> &rarr; metrics in JSON format
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Automated Tests (tests/test_processing.py)</div>
+            <div class="panel-sub">pytest -v</div>
+          </div>
+          <div class="term">
+            <span class="t-dim">$</span> <span class="t-cyan">pytest -v</span><br />
+            <span class="t-green">PASSED</span> Valid records &amp; Downtime with 0.0 cycle time<br />
+            <span class="t-green">PASSED</span> All 7 error rules + exact error reason labels<br />
+            <span class="t-green">PASSED</span> Duplicate row separation &amp; 145&deg;C alert flag<br />
+            <span class="t-green">PASSED</span> Active cycle time, empty CSV, missing file &amp; SQLite load<br />
+            <span class="t-green">================ 8 passed ================</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM AUTHOR CARD -->
+      <section class="author-card" aria-label="About the Author">
+        <div class="author-avatar">
+          HC
+          <!-- <img src="photo.jpg" alt="Profile photo" /> -->
+        </div>
+
+        <div>
+          <div class="author-eyebrow">About the Author</div>
+          <div class="author-name">H&eacute;ctor Cortez</div>
+          <div class="author-role">Software Engineer &middot; Industry 4.0 Engineer @ Bosch M&eacute;xico (Celaya Plant)</div>
+          <p class="author-bio">
+            Software Engineer with experience in manufacturing, industrial digitalization, and DevOps — focused on turning business needs into reliable applications, dashboards, automation workflows, and database-integrated systems.
+          </p>
+          <div class="author-stack">
+            <span>Python</span>
+            <span>C# / .NET 8</span>
+            <span>Node.js</span>
+            <span>Power BI</span>
+            <span>Databricks</span>
+            <span>SQL / SQLite</span>
+            <span>DevOps</span>
+          </div>
+        </div>
+
+        <div class="author-actions">
+          <button class="author-btn primary" onclick="switchView('about')">Open Full Profile &rarr;</button>
+          <a class="author-btn" href="https://www.linkedin.com/in/h%C3%A9ctor-cortez-alaniz-28421928a/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="author-btn" href="https://github.com/hecoal" target="_blank" rel="noopener">GitHub Profile</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- PESTAÑA 2: ABOUT ME / GET TO KNOW YOU (CV ONE-PAGER)  -->
+    <!-- ===================================================== -->
+    <div id="view-about" class="view-section" role="tabpanel">
+
+      <!-- PROFILE HERO -->
+      <section class="profile-hero">
+        <div class="profile-avatar-lg">
+          HC
+          <!-- Si quieres foto real: guarda docs/photo.jpg, borra "HC" y descomenta la línea de abajo -->
+          <!-- <img src="photo.jpg" alt="Héctor Cortez" /> -->
+        </div>
+
+        <div>
+          <div class="author-eyebrow">Get to Know Me</div>
+          <div class="profile-title-row">
+            <h1>H&eacute;ctor Cortez</h1>
+            <span class="kpi-badge b-cyan">SOFTWARE ENGINEER</span>
+            <span class="kpi-badge b-green">INDUSTRY 4.0</span>
+          </div>
+          <div class="author-role">Industry 4.0 Engineer @ Bosch M&eacute;xico, Celaya Plant &middot; Quer&eacute;taro, M&eacute;xico</div>
+          <p class="author-bio">
+            Software Engineer with experience in manufacturing, industrial digitalization, and DevOps.
+            Focused on turning business needs, requirements, and proposed solutions into reliable
+            applications, dashboards, automation workflows, and database-integrated systems.
+            Always eager to learn, improve my skills, and contribute to projects with practical impact.
+          </p>
+          <div class="author-stack">
+            <span>C# &amp; .NET 8</span>
+            <span>Python &amp; Pandas</span>
+            <span>JavaScript &amp; Node.js</span>
+            <span>Power BI</span>
+            <span>Databricks</span>
+            <span>DevOps &amp; RPA</span>
+          </div>
+        </div>
+
+        <div class="author-actions">
+          <a class="author-btn primary" href="https://www.linkedin.com/in/h%C3%A9ctor-cortez-alaniz-28421928a/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="author-btn" href="https://github.com/hecoal" target="_blank" rel="noopener">GitHub Profile</a>
+          <a class="author-btn" href="mailto:hecoal@proton.me">hecoal@proton.me</a>
+          <button class="author-btn" onclick="switchView('dashboard')">View ETL Project &rarr;</button>
+        </div>
+      </section>
+
+      
+
+     
+
+
+        <!-- RIGHT: SKILLS + CERTIFICATIONS -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Technical Stack &amp; Certifications</div>
+            <div class="panel-sub">Verified toolkit</div>
+          </div>
+
+          <div class="stack-group">
+            <div class="stack-group-label">Programming Languages</div>
+            <div class="chip-row">
+              <span class="chip hi">Python</span>
+              <span class="chip hi">C#</span>
+              <span class="chip hi">JavaScript</span>
+              <span class="chip">PHP</span>
+              <span class="chip">SQL</span>
+            </div>
+          </div>
+
+          <div class="stack-group">
+            <div class="stack-group-label">Frameworks, BI &amp; Data Platforms</div>
+            <div class="chip-row">
+              <span class="chip">.NET 10</span>
+              <span class="chip">Node.js</span>
+              <span class="chip">Express.js</span>
+              <span class="chip hi">Power BI</span>
+              <span class="chip hi">Databricks</span>
+              <span class="chip">Pandas</span>
+              <span class="chip">SQLite &amp; MongoDB</span>
+            </div>
+          </div>
+
+          <div class="stack-group" style="margin-bottom:0;">
+            <div class="stack-group-label">Certifications (6)</div>
+            <ul class="cert-list">
+              <li><strong>Microsoft DevOps Engineering</strong><span class="kpi-badge b-cyan">PRO CERT</span></li>
+              <li><strong>SQL For Data Science</strong><span class="kpi-badge b-cyan">U.CALIFORNIA</span></li>
+              <li><strong>AWS Academy Cloud Foundations</strong><span class="kpi-badge b-amber">CLOUD</span></li>
+              <li><strong>Power Automate Flow Maker</strong><span class="kpi-badge b-green">GREEN BELT</span></li>
+              <li><strong>Power Automate Desktop (RPA)</strong><span class="kpi-badge b-green">GREEN BELT</span></li>
+              <li><strong>Trainer Certification</strong><span class="kpi-badge b-cyan">DC-3</span></li>
+              <li><strong>Bosch Production System Basics</strong><span class="kpi-badge b-cyan">BPS</span></li>
+              <li><strong>SRM / Workerbase Key User</strong><span class="kpi-badge b-cyan">I4.0</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 4: INTERESTS, SOFT SKILLS & LANGUAGES -->
+      <section class="decisions-row">
+        <div class="dec-box">
+          <h3>01 · Interests &amp; Focus Areas</h3>
+          <p>
+            Industrial digitalization, applied AI (RAG) for engineering problem solving,
+            connecting plant data via REST APIs and centralized databases, and building
+            dashboards &amp; automation workflows that save real operational hours.
+          </p>
+        </div>
+
+        <div class="dec-box">
+          <h3>02 · Soft Skills &amp; Collaboration</h3>
+          <div class="chip-row" style="margin-top:0.5rem;">
+            <span class="chip">Technical Execution</span>
+            <span class="chip">Continuous Learning</span>
+            <span class="chip">Adaptability</span>
+            <span class="chip">Team Collaboration</span>
+            <span class="chip">Troubleshooting</span>
+            <span class="chip">A3 Methodology</span>
+          </div>
+        </div>
+
+        <div class="dec-box">
+          <h3>03 · Languages</h3>
+          <div class="lang-row">
+            <div class="lang-item"><span>Spanish</span><strong style="color:var(--green)">Native</strong></div>
+            <div class="lang-item"><span>English</span><strong style="color:var(--cyan)">C1 Advanced</strong></div>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <footer>
-      Made with <3 From Querétaro, México
+      Made with &lt;3 From Quer&eacute;taro, M&eacute;xico
     </footer>
   </main>
 
@@ -1070,10 +1478,13 @@
       }
     };
 
-    function animateCounters() {
-      document.querySelectorAll(".kpi-num[data-target]").forEach(el => {
+    let currentMachineMetric = "records";
+
+    function animateCounters(selector) {
+      document.querySelectorAll(selector).forEach(el => {
         const target = parseFloat(el.dataset.target);
         const decimals = parseInt(el.dataset.decimals || "0", 10);
+        const prefix = el.dataset.prefix || "";
         const suffix = el.dataset.suffix || "";
         const duration = 900;
         const start = performance.now();
@@ -1082,10 +1493,11 @@
           const progress = Math.min((now - start) / duration, 1);
           const eased = 1 - Math.pow(1 - progress, 3);
           const current = target * eased;
-          el.textContent =
+          const formatted =
             decimals === 0
-              ? Math.round(current).toLocaleString("en-US") + suffix
-              : current.toFixed(decimals) + suffix;
+              ? Math.round(current).toLocaleString("en-US")
+              : current.toFixed(decimals);
+          el.textContent = prefix + formatted + suffix;
           if (progress < 1) requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
@@ -1106,6 +1518,7 @@
     }
 
     function updateBars(metricKey) {
+      currentMachineMetric = metricKey;
       const cfg = METRIC_META[metricKey];
       captionEl.textContent = cfg.caption;
       MACHINE_DATA.forEach(m => {
@@ -1133,13 +1546,65 @@
       document.getElementById("seg-downtime").style.strokeDashoffset = "-311.87";
     }
 
+    function animateImpactBars() {
+      document.querySelectorAll(".impact-fill[data-width]").forEach(bar => {
+        bar.style.width = "0%";
+      });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.querySelectorAll(".impact-fill[data-width]").forEach(bar => {
+            bar.style.width = bar.dataset.width;
+          });
+        });
+      });
+    }
+
+    function switchView(viewName, updateHash = true) {
+      const target = viewName === "about" ? "about" : "dashboard";
+
+      document.querySelectorAll(".view-tab").forEach(tab => {
+        const isActive = tab.dataset.view === target;
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", String(isActive));
+      });
+
+      document.querySelectorAll(".view-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === "view-" + target);
+      });
+
+      if (updateHash && window.location.hash !== "#" + target) {
+        history.replaceState(null, "", "#" + target);
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (target === "about") {
+        animateCounters("#view-about .about-counter[data-target]");
+        animateImpactBars();
+      } else {
+        animateCounters("#view-dashboard .kpi-num[data-target]");
+        requestAnimationFrame(() => {
+          updateBars(currentMachineMetric);
+          animateDonut();
+        });
+      }
+    }
+
+    document.querySelectorAll(".view-tab").forEach(tab => {
+      tab.addEventListener("click", () => switchView(tab.dataset.view));
+    });
+
+    window.addEventListener("hashchange", () => {
+      const hash = window.location.hash.replace("#", "");
+      if (hash === "about" || hash === "dashboard") {
+        switchView(hash, false);
+      }
+    });
+
     window.addEventListener("DOMContentLoaded", () => {
       initBars();
-      animateCounters();
-      requestAnimationFrame(() => {
-        updateBars("records");
-        animateDonut();
-      });
+      const initialView = window.location.hash === "#about" ? "about" : "dashboard";
+      switchView(initialView, false);
     });
   </script>
 </body>
