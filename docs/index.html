@@ -610,6 +610,13 @@
       text-transform: uppercase;
     }
     .err-table tr:last-child td { border-bottom: none; }
+    .err-table tr.total-row td {
+      border-top: 1px solid var(--border-hi);
+      padding-top: 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text);
+    }
     .num-right {
       text-align: right !important;
       font-family: var(--mono);
@@ -676,6 +683,7 @@
     .t-dim { color: var(--dim); }
     .t-cyan { color: var(--cyan); }
     .t-green { color: var(--green); }
+    .t-amber { color: var(--amber); }
 
     /* ABOUT ME HERO BANNER */
     .profile-hero {
@@ -971,7 +979,7 @@
       <div class="brand-group">
         <div class="brand">
           <span class="pulse-dot"></span>
-          <span>production-line-etl // H&eacute;ctor Cortez</span>
+          <span>production-line-etl // Héctor Cortez</span>
         </div>
 
         <nav class="view-nav" role="tablist" aria-label="Main sections">
@@ -1002,12 +1010,12 @@
       <div class="header-meta">
         <div>
           <h1>Production Line ETL | Dashboard</h1>
-          <p>Python &amp; Pandas program that cleans production CSV records, separates errors, saves results in SQLite, and reports key metrics.</p>
+          <p>Python & Pandas program that cleans production CSV records, separates errors, saves results in SQLite, and reports key metrics.</p>
         </div>
         <div class="meta-tags">
           <span>FILE: SampleData1.csv</span>
           <span>MACHINES: 8 (MC-001 to MC-008)</span>
-          <span>CHECK: 2,484 valid + 16 errors = 2,500</span>
+          <span>CHECK: 2,484 loaded (2 alerts) + 16 quarantined = 2,500</span>
         </div>
       </div>
 
@@ -1019,7 +1027,7 @@
             <span class="kpi-badge b-cyan">INPUT</span>
           </div>
           <div class="kpi-num" data-target="2500" data-decimals="0">0</div>
-          <div class="kpi-foot">2,484 valid · 16 errors</div>
+          <div class="kpi-foot">2,484 loaded · 16 quarantined</div>
           <svg class="spark" viewBox="0 0 180 36" aria-label="Records per day">
             <rect class="spark-bar" x="6"   y="10" width="22" height="26" rx="2" fill="#0891b2" style="animation-delay:0.05s" />
             <rect class="spark-bar" x="35"  y="2"  width="22" height="34" rx="2" fill="#22d3ee" style="animation-delay:0.12s" />
@@ -1069,18 +1077,19 @@
         <div class="kpi">
           <div class="kpi-head">
             <span>04 · Error Rate</span>
-            <span class="kpi-badge b-red">ERRORS</span>
+            <span class="kpi-badge b-red">18 ERRORS</span>
           </div>
-          <div class="kpi-num" data-target="0.64" data-decimals="2" data-suffix="%">0.00%</div>
-          <div class="kpi-foot">16 of 2,500 rows</div>
+          <div class="kpi-num" data-target="0.72" data-decimals="2" data-suffix="%">0.00%</div>
+          <div class="kpi-foot">16 quarantined + 2 alerts</div>
           <div style="margin-top:0.4rem;">
             <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.68rem;color:var(--dim);margin-bottom:4px;">
-              <span>VALID 99.36%</span>
-              <span style="color:var(--red)">ERR 0.64%</span>
+              <span>CLEAN 99.28%</span>
+              <span style="color:var(--red)">ERR 0.72%</span>
             </div>
             <div style="height:8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;overflow:hidden;display:flex;">
-              <div style="width:94%;background:var(--green);"></div>
-              <div style="width:6%;background:var(--red);"></div>
+              <div style="width:92%;background:var(--green);" title="2,482 clean rows (99.28%)"></div>
+              <div style="width:2%;background:var(--amber);" title="2 temp alerts (0.08%)"></div>
+              <div style="width:6%;background:var(--red);" title="16 quarantined rows (0.64%)"></div>
             </div>
           </div>
         </div>
@@ -1088,10 +1097,10 @@
         <div class="kpi">
           <div class="kpi-head">
             <span>05 · Temp Alerts</span>
-            <span class="kpi-badge b-amber">&gt;100&deg;C</span>
+            <span class="kpi-badge b-amber">>100°C</span>
           </div>
           <div class="kpi-num" data-target="2" data-decimals="0">0</div>
-          <div class="kpi-foot">2 spikes at 145.0&deg;C</div>
+          <div class="kpi-foot">145.0°C · in 0.72% & kept in DB</div>
           <svg class="spark" viewBox="0 0 180 36" aria-label="Temperature spikes">
             <line x1="0" y1="14" x2="180" y2="14" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3" opacity="0.55" />
             <polyline class="spark-line" stroke="#f59e0b"
@@ -1122,8 +1131,8 @@
 
           <div class="node">
             <div class="node-tag">2. Transform (src/processing.py)</div>
-            <div class="node-title">Clean &amp; Validate Rows</div>
-            <div class="node-meta">Checks dates, ID format, negatives, duplicates &amp; alerts</div>
+            <div class="node-title">Clean & Validate Rows</div>
+            <div class="node-meta">Checks dates, ID format, negatives, duplicates & alerts</div>
           </div>
 
           <svg class="flow-wire" viewBox="0 0 48 24">
@@ -1134,15 +1143,15 @@
           <div class="sink-stack">
             <div class="node sink-ok">
               <div class="node-title">SQLite · production_records</div>
-              <div class="node-meta">2,484 valid rows (includes 2 temperature alerts)</div>
+              <div class="node-meta">2,484 loaded rows (keeps 2 flagged 145°C alerts)</div>
             </div>
             <div class="node sink-err">
               <div class="node-title">SQLite · error_records</div>
-              <div class="node-meta">16 invalid rows saved with their error reason</div>
+              <div class="node-meta">16 quarantined rows saved with their error reason</div>
             </div>
             <div class="node sink-json">
-              <div class="node-title">Summary · results.json &amp; pipeline_metrics</div>
-              <div class="node-meta">All 5 required metrics exported automatically</div>
+              <div class="node-title">Report · Console, results.json & pipeline_metrics</div>
+              <div class="node-meta">5 KPIs exported · console reports 18 total errors (0.72%)</div>
             </div>
           </div>
         </div>
@@ -1168,7 +1177,7 @@
         <div class="panel">
           <div class="panel-header">
             <div class="panel-title">Production Status</div>
-            <div class="panel-sub">2,484 valid rows</div>
+            <div class="panel-sub">2,484 loaded rows</div>
           </div>
           <div class="donut-wrap">
             <svg class="donut-svg" viewBox="0 0 140 140" aria-label="Production status chart">
@@ -1204,26 +1213,30 @@
 
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">Errors &amp; Alerts Found</div>
-            <div class="panel-sub">16 errors · 2 alerts</div>
+            <div class="panel-title">Errors & Alerts Found</div>
+            <div class="panel-sub">18 total (0.72%)</div>
           </div>
           <table class="err-table">
             <thead>
               <tr>
                 <th>Issue Found</th>
-                <th>Type</th>
+                <th>Handling</th>
                 <th class="num-right">Rows</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Missing Cycle Time</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">4</td></tr>
-              <tr><td>Missing Temperature</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">3</td></tr>
-              <tr><td>Negative Cycle Time (-5.0)</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
-              <tr><td>Invalid Timestamp</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
-              <tr><td>Missing Machine ID</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
-              <tr><td>Negative Defect Count (-1)</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">2</td></tr>
-              <tr><td>Duplicate Row</td><td><span class="kpi-badge b-red">Error</span></td><td class="num-right">1</td></tr>
-              <tr><td>High Temperature (145.0&deg;C)</td><td><span class="kpi-badge b-amber">Alert</span></td><td class="num-right">2</td></tr>
+              <tr><td>Missing Cycle Time</td><td><span class="kpi-badge b-red">Quarantine</span></td><td class="num-right">4</td></tr>
+              <tr><td>Missing Temperature</td><td><span class="kpi-badge b-red">Quarantine</span></td><td class="num-right">3</td></tr>
+              <tr><td>Negative Cycle Time (-5.0)</td><td><span class="kpi-badge b-red">Quarantine</span></td><td class="num-right">2</td></tr>
+              <tr><td>Invalid Timestamp</td><td><span class="kpi-badge b-red">Quarantine</span></td><td class="num-right">2</td></tr>
+              <tr><td>Missing Machine ID</td><td><span class="kpi-badge b-red">Quarantine</span></td><td class="num-right">2</td></tr>
+              <tr><td>Negative Defect Count (-1)</td><td><span class="kpi-badge b-red">Quarantine</span></td><td class="num-right">2</td></tr>
+              <tr><td>Duplicate Row</td><td><span class="kpi-badge b-red">Quarantine</span></td><td class="num-right">1</td></tr>
+              <tr><td>High Temperature (145.0°C)</td><td><span class="kpi-badge b-amber">Alert · Kept</span></td><td class="num-right">2</td></tr>
+              <tr class="total-row">
+                <td colspan="2">Reported Error Total (16 + 2)</td>
+                <td class="num-right" style="color:var(--red)">18 (0.72%)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1233,11 +1246,11 @@
       <section class="decisions-row">
         <div class="dec-box">
           <h3>01 · Keep Track of Errors</h3>
-          <p>Instead of deleting bad rows, invalid records and duplicates are moved to <code>error_records</code> with their reason, so every single row (2,484 + 16 = 2,500) is accounted for.</p>
+          <p>Instead of deleting bad rows, the 16 hard errors and duplicates are moved to <code>error_records</code> with their reason, keeping full reconciliation (<code>2,484 + 16 = 2,500</code>).</p>
         </div>
         <div class="dec-box">
           <h3>02 · Errors vs. Temperature Alerts</h3>
-          <p>Two <code>145.0&deg;C</code> readings are marked with <code>temp_alert = True</code> instead of removed, so high temperatures can be reviewed without losing real defect counts.</p>
+          <p>Two <code>145.0°C</code> readings are counted in the console error rate (<code>18 errors / 0.72%</code>), while kept in <code>production_records</code> with <code>temp_alert = True</code> so real defect counts (<code>383</code>) are preserved.</p>
         </div>
         <div class="dec-box">
           <h3>03 · Two Cycle Time Averages</h3>
@@ -1254,10 +1267,11 @@
           </div>
           <div class="term">
             <span class="t-dim">$</span> <span class="t-cyan">python src/main.py</span><br />
-            <span class="t-green">&#10003;</span> table <span class="t-cyan">production_records</span> &nbsp;&rarr; 2,484 clean rows<br />
-            <span class="t-green">&#10003;</span> table <span class="t-cyan">error_records</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&rarr; 16 rows with error reason<br />
-            <span class="t-green">&#10003;</span> table <span class="t-cyan">pipeline_metrics</span> &nbsp;&nbsp;&rarr; 1 summary row<br />
-            <span class="t-green">&#10003;</span> file &nbsp;<span class="t-cyan">output/results.json</span> &rarr; metrics in JSON format
+            <span class="t-green">✓</span> table <span class="t-cyan">production_records</span>  → 2,484 rows (incl. 2 <span class="t-amber">temp_alert</span>)<br />
+            <span class="t-green">✓</span> table <span class="t-cyan">error_records</span>      → 16 quarantined rows with reason<br />
+            <span class="t-green">✓</span> table <span class="t-cyan">pipeline_metrics</span>   → 1 summary row<br />
+            <span class="t-green">✓</span> console report           → 0.72% error rate (16 + 2 alerts)<br />
+            <span class="t-green">✓</span> file  <span class="t-cyan">output/results.json</span> → metrics in JSON format
           </div>
         </div>
 
@@ -1268,10 +1282,10 @@
           </div>
           <div class="term">
             <span class="t-dim">$</span> <span class="t-cyan">pytest -v</span><br />
-            <span class="t-green">PASSED</span> Valid records &amp; Downtime with 0.0 cycle time<br />
+            <span class="t-green">PASSED</span> Valid records & Downtime with 0.0 cycle time<br />
             <span class="t-green">PASSED</span> All 7 error rules + exact error reason labels<br />
-            <span class="t-green">PASSED</span> Duplicate row separation &amp; 145&deg;C alert flag<br />
-            <span class="t-green">PASSED</span> Active cycle time, empty CSV, missing file &amp; SQLite load<br />
+            <span class="t-green">PASSED</span> Duplicate row separation & 145°C alert flag<br />
+            <span class="t-green">PASSED</span> Active cycle time, empty CSV, missing file & SQLite load<br />
             <span class="t-green">================ 8 passed ================</span>
           </div>
         </div>
@@ -1286,8 +1300,8 @@
 
         <div>
           <div class="author-eyebrow">About the Author</div>
-          <div class="author-name">H&eacute;ctor Cortez</div>
-          <div class="author-role">Software Engineer &middot; Industry 4.0 Engineer @ Bosch M&eacute;xico (Celaya Plant)</div>
+          <div class="author-name">Héctor Cortez</div>
+          <div class="author-role">Software Engineer · Industry 4.0 Engineer @ Bosch México (Celaya Plant)</div>
           <p class="author-bio">
             Software Engineer with experience in manufacturing, industrial digitalization, and DevOps — focused on turning business needs into reliable applications, dashboards, automation workflows, and database-integrated systems.
           </p>
@@ -1303,7 +1317,7 @@
         </div>
 
         <div class="author-actions">
-          <button class="author-btn primary" onclick="switchView('about')">Open Full Profile &rarr;</button>
+          <button class="author-btn primary" onclick="switchView('about')">Open Full Profile →</button>
           <a class="author-btn" href="https://www.linkedin.com/in/h%C3%A9ctor-cortez-alaniz-28421928a/" target="_blank" rel="noopener">LinkedIn</a>
           <a class="author-btn" href="https://github.com/hecoal" target="_blank" rel="noopener">GitHub Profile</a>
         </div>
@@ -1326,11 +1340,11 @@
         <div>
           <div class="author-eyebrow">Get to Know Me</div>
           <div class="profile-title-row">
-            <h1>H&eacute;ctor Cortez</h1>
+            <h1>Héctor Cortez</h1>
             <span class="kpi-badge b-cyan">SOFTWARE ENGINEER</span>
             <span class="kpi-badge b-green">INDUSTRY 4.0</span>
           </div>
-          <div class="author-role">Industry 4.0 Engineer @ Bosch M&eacute;xico, Celaya Plant &middot; Quer&eacute;taro, M&eacute;xico</div>
+          <div class="author-role">Industry 4.0 Engineer @ Bosch México, Celaya Plant · Querétaro, México</div>
           <p class="author-bio">
             Software Engineer with experience in manufacturing, industrial digitalization, and DevOps.
             Focused on turning business needs, requirements, and proposed solutions into reliable
@@ -1338,12 +1352,12 @@
             Always eager to learn, improve my skills, and contribute to projects with practical impact.
           </p>
           <div class="author-stack">
-            <span>C# &amp; .NET 8</span>
-            <span>Python &amp; Pandas</span>
-            <span>JavaScript &amp; Node.js</span>
+            <span>C# & .NET 8</span>
+            <span>Python & Pandas</span>
+            <span>JavaScript & Node.js</span>
             <span>Power BI</span>
             <span>Databricks</span>
-            <span>DevOps &amp; RPA</span>
+            <span>DevOps & RPA</span>
           </div>
         </div>
 
@@ -1351,19 +1365,15 @@
           <a class="author-btn primary" href="https://www.linkedin.com/in/h%C3%A9ctor-cortez-alaniz-28421928a/" target="_blank" rel="noopener">LinkedIn</a>
           <a class="author-btn" href="https://github.com/hecoal" target="_blank" rel="noopener">GitHub Profile</a>
           <a class="author-btn" href="mailto:hecoal@proton.me">hecoal@proton.me</a>
-          <button class="author-btn" onclick="switchView('dashboard')">View ETL Project &rarr;</button>
+          <button class="author-btn" onclick="switchView('dashboard')">View ETL Project →</button>
         </div>
       </section>
 
-      
-
-     
-
-
-        <!-- RIGHT: SKILLS + CERTIFICATIONS -->
+      <!-- SKILLS + CERTIFICATIONS -->
+      <section style="margin-bottom: 1rem;">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">Technical Stack &amp; Certifications</div>
+            <div class="panel-title">Technical Stack & Certifications</div>
             <div class="panel-sub">Verified toolkit</div>
           </div>
 
@@ -1379,7 +1389,7 @@
           </div>
 
           <div class="stack-group">
-            <div class="stack-group-label">Frameworks, BI &amp; Data Platforms</div>
+            <div class="stack-group-label">Frameworks, BI & Data Platforms</div>
             <div class="chip-row">
               <span class="chip">.NET 10</span>
               <span class="chip">Node.js</span>
@@ -1387,12 +1397,12 @@
               <span class="chip hi">Power BI</span>
               <span class="chip hi">Databricks</span>
               <span class="chip">Pandas</span>
-              <span class="chip">SQLite &amp; MongoDB</span>
+              <span class="chip">SQLite & MongoDB</span>
             </div>
           </div>
 
           <div class="stack-group" style="margin-bottom:0;">
-            <div class="stack-group-label">Certifications (6)</div>
+            <div class="stack-group-label">Certifications (8)</div>
             <ul class="cert-list">
               <li><strong>Microsoft DevOps Engineering</strong><span class="kpi-badge b-cyan">PRO CERT</span></li>
               <li><strong>SQL For Data Science</strong><span class="kpi-badge b-cyan">U.CALIFORNIA</span></li>
@@ -1410,16 +1420,16 @@
       <!-- ROW 4: INTERESTS, SOFT SKILLS & LANGUAGES -->
       <section class="decisions-row">
         <div class="dec-box">
-          <h3>01 · Interests &amp; Focus Areas</h3>
+          <h3>01 · Interests & Focus Areas</h3>
           <p>
             Industrial digitalization, applied AI (RAG) for engineering problem solving,
             connecting plant data via REST APIs and centralized databases, and building
-            dashboards &amp; automation workflows that save real operational hours.
+            dashboards & automation workflows that save real operational hours.
           </p>
         </div>
 
         <div class="dec-box">
-          <h3>02 · Soft Skills &amp; Collaboration</h3>
+          <h3>02 · Soft Skills & Collaboration</h3>
           <div class="chip-row" style="margin-top:0.5rem;">
             <span class="chip">Technical Execution</span>
             <span class="chip">Continuous Learning</span>
@@ -1441,7 +1451,7 @@
     </div>
 
     <footer>
-      Made with &lt;3 From Quer&eacute;taro, M&eacute;xico
+      Made with <3 From Querétaro, México
     </footer>
   </main>
 

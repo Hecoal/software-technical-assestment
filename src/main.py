@@ -32,13 +32,19 @@ def run_pipeline(
 
 def print_report(metrics: dict, db_path: str | Path, json_path: str | Path) -> None:
     """Display the five required production metrics in the console."""
+    total_input = metrics["total_input_records"]
+    total_errors = metrics["error_records"] + metrics["temperature_alerts"]
+    total_error_pct = (total_errors / total_input * 100) if total_input > 0 else 0.0
+
     print("=== Production Line Metrics Report ===")
-    print(f"1. Total input records:                 {metrics['total_input_records']}")
+    print(f"1. Total input records:                 {total_input}")
     print(f"2. Average cycle time (all valid):      {metrics['average_cycle_time']:.2f}")
     print(f"   Average cycle time (excl. Downtime): {metrics['active_average_cycle_time']:.2f}")
     print(f"3. Total defects:                       {metrics['total_defects']}")
-    print(f"5. Error percentage:                    {metrics['error_percentage']:.2f}% ({metrics['error_records']} errors)")
-    print(f"   Temperature alerts (kept):           {metrics['temperature_alerts']}")
+    print(
+        f"5. Error percentage:                    {total_error_pct:.2f}% "
+        f"({total_errors} errors: {metrics['error_records']} quarantined + {metrics['temperature_alerts']} temp alerts)"
+    )
 
     print("\n4. Production count by machine:")
     for machine, count in metrics["production_count_by_machine"].items():
@@ -46,7 +52,7 @@ def print_report(metrics: dict, db_path: str | Path, json_path: str | Path) -> N
 
     print(f"\nSaved SQLite database to: {db_path}")
     print(f"Saved JSON report to:     {json_path}")
-
+    
 def main() -> None:
     parser = argparse.ArgumentParser(description="Production Line ETL Pipeline")
     parser.add_argument(
