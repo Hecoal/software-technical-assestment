@@ -56,11 +56,11 @@ The pipeline follows a modular **Extract → Transform (Validate & Quarantine) �
 
 ```text
 software-technical-assessment/
-├── contracts/
-│   └── production_contract.yaml   # Formal Data Contract (schema, regex, severities)
 ├── data/
 │   └── SampleData1.csv            # Provided synthetic dataset
 ├── src/
+│   ├── ODCS/
+│   └── ODCS.yaml   # Formal Data Contract (schema, regex, severities)
 │   ├── __init__.py
 │   ├── processing.py              # Extract & Transform (validation, quarantine, alerts)
 │   ├── analytics.py               # Calculation of the five required metrics
